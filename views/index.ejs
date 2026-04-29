@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Autenticación con JWT</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-gray-900 text-gray-100 flex items-center justify-center min-h-screen">
+
+  <div class="w-full max-w-md bg-gray-800 rounded-xl shadow-2xl overflow-hidden border border-gray-700">
+    <div class="p-8">
+      <div class="text-center mb-8">
+        <h1 class="text-3xl font-bold text-transparent bg-clip-text bg-gradient-to-r from-blue-400 to-purple-500">
+          Node Auth
+        </h1>
+        <p class="text-sm text-gray-400 mt-2">JWT, Cookies y Sesiones</p>
+      </div>
+
+      <% if (user) { %>
+        <div class="text-center space-y-4">
+          <div class="inline-flex items-center justify-center w-16 h-16 rounded-full bg-blue-500/20 text-blue-400 mb-2">
+            <svg class="w-8 h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"></path></svg>
+          </div>
+          <h2 class="text-xl font-semibold">¡Hola, <%= user.username %>!</h2>
+          <p class="text-gray-400 text-sm">Tu sesión está activa y tu JWT está en la cookie.</p>
+          
+          <div class="flex flex-col gap-3 pt-4">
+            <a href="/protected" class="w-full py-2 px-4 bg-blue-600 hover:bg-blue-700 rounded-lg transition-colors font-medium text-center">
+              Ir al panel protegido
+            </a>
+            <button id="logoutBtn" class="w-full py-2 px-4 bg-red-500/10 hover:bg-red-500/20 text-red-500 rounded-lg transition-colors font-medium border border-red-500/50">
+              Cerrar Sesión
+            </button>
+          </div>
+        </div>
+
+        <script>
+          document.getElementById('logoutBtn').addEventListener('click', async () => {
+            const btn = document.getElementById('logoutBtn');
+            btn.innerText = 'Cerrando...';
+            await fetch('/logout', { method: 'POST' });
+            window.location.reload();
+          });
+        </script>
+
+      <% } else { %>
+        <div class="flex border-b border-gray-700 mb-6">
+          <button id="tab-login" class="flex-1 py-3 text-center text-sm font-medium border-b-2 border-blue-500 text-blue-400 transition-colors">Iniciar Sesión</button>
+          <button id="tab-register" class="flex-1 py-3 text-center text-sm font-medium border-b-2 border-transparent text-gray-500 hover:text-gray-300 transition-colors">Crear Cuenta</button>
+        </div>
+
+        <div id="error-alert" class="hidden mb-4 p-3 bg-red-500/10 border border-red-500/50 rounded-lg text-red-400 text-sm text-center"></div>
+
+        <form id="loginForm" class="space-y-4">
+          <div>
+            <label class="block text-sm font-medium text-gray-400 mb-1">Usuario</label>
+            <input type="text" name="username" class="w-full px-4 py-2 bg-gray-900 border border-gray-700 rounded-lg focus:ring-2 focus:ring-blue-500 focus:outline-none transition-all" required>
+          </div>
+          <div>
+            <label class="block text-sm font-medium text-gray-400 mb-1">Contraseña</label>
+            <input type="password" name="password" class="w-full px-4 py-2 bg-gray-900 border border-gray-700 rounded-lg focus:ring-2 focus:ring-blue-500 focus:outline-none transition-all" required>
+          </div>
+          <button type="submit" class="w-full py-2.5 bg-blue-600 hover:bg-blue-700 rounded-lg font-medium transition-all flex items-center justify-center gap-2">
+            Ingresar
+          </button>
+        </form>
+
+        <form id="registerForm" class="space-y-4 hidden">
+          <div>
+            <label class="block text-sm font-medium text-gray-400 mb-1">Nuevo Usuario</label>
+            <input type="text" name="username" class="w-full px-4 py-2 bg-gray-900 border border-gray-700 rounded-lg focus:ring-2 focus:purple-blue-500 focus:outline-none transition-all" required>
+          </div>
+          <div>
+            <label class="block text-sm font-medium text-gray-400 mb-1">Contraseña</label>
+            <input type="password" name="password" class="w-full px-4 py-2 bg-gray-900 border border-gray-700 rounded-lg focus:ring-2 focus:ring-purple-500 focus:outline-none transition-all" required>
+          </div>
+          <button type="submit" class="w-full py-2.5 bg-purple-600 hover:bg-purple-700 rounded-lg font-medium transition-all flex items-center justify-center gap-2">
+            Registrarse
+          </button>
+        </form>
+
+        <script>
+          // Lógica de pestañas
+          const tabLogin = document.getElementById('tab-login');
+          const tabRegister = document.getElementById('tab-register');
+          const formLogin = document.getElementById('loginForm');
+          const formRegister = document.getElementById('registerForm');
+          const errorAlert = document.getElementById('error-alert');
+
+          tabLogin.addEventListener('click', () => {
+            formLogin.classList.remove('hidden');
+            formRegister.classList.add('hidden');
+            tabLogin.className = "flex-1 py-3 text-center text-sm font-medium border-b-2 border-blue-500 text-blue-400 transition-colors";
+            tabRegister.className = "flex-1 py-3 text-center text-sm font-medium border-b-2 border-transparent text-gray-500 hover:text-gray-300 transition-colors";
+            errorAlert.classList.add('hidden');
+          });
+
+          tabRegister.addEventListener('click', () => {
+            formRegister.classList.remove('hidden');
+            formLogin.classList.add('hidden');
+            tabRegister.className = "flex-1 py-3 text-center text-sm font-medium border-b-2 border-purple-500 text-purple-400 transition-colors";
+            tabLogin.className = "flex-1 py-3 text-center text-sm font-medium border-b-2 border-transparent text-gray-500 hover:text-gray-300 transition-colors";
+            errorAlert.classList.add('hidden');
+          });
+
+          // Lógica de validación visual y peticiones
+          const handleAuth = (form, endpoint, btnText, successAction) => {
+            form.addEventListener('submit', async (e) => {
+              e.preventDefault();
+              const btn = form.querySelector('button');
+              const originalBtnText = btn.innerHTML;
+              
+              // Estado visual de carga
+              btn.innerHTML = `<svg class="animate-spin h-5 w-5 text-white" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24"><circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle><path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path></svg> Validando...`;
+              btn.disabled = true;
+              errorAlert.classList.add('hidden');
+
+              const data = Object.fromEntries(new FormData(form));
+
+              try {
+                const res = await fetch(endpoint, {
+                  method: 'POST',
+                  headers: { 'Content-Type': 'application/json' },
+                  body: JSON.stringify(data)
+                });
+
+                if (res.ok) {
+                  btn.innerHTML = btnText;
+                  setTimeout(() => successAction(), 500); // Pequeño delay para que se vea el éxito
+                } else {
+                  const errorMsg = await res.text();
+                  errorAlert.innerText = errorMsg;
+                  errorAlert.classList.remove('hidden');
+                  btn.innerHTML = originalBtnText;
+                  btn.disabled = false;
+                }
+              } catch (error) {
+                errorAlert.innerText = "Error de conexión";
+                errorAlert.classList.remove('hidden');
+                btn.innerHTML = originalBtnText;
+                btn.disabled = false;
+              }
+            });
+          };
+
+          // Si el login es exitoso, redirigimos a /protected para comprobar la cookie
+          handleAuth(formLogin, '/login', '¡Acceso Permitido!', () => window.location.href = '/protected');
+          // Si el registro es exitoso, volvemos a la vista de login
+          handleAuth(formRegister, '/register', '¡Cuenta Creada!', () => {
+            formRegister.reset();
+            tabLogin.click();
+            errorAlert.innerText = "Cuenta creada. Ahora puedes iniciar sesión.";
+            errorAlert.className = "mb-4 p-3 bg-green-500/10 border border-green-500/50 rounded-lg text-green-400 text-sm text-center";
+          });
+        </script>
+      <% } %>
+
+    </div>
+  </div>
+</body>
+</html>
